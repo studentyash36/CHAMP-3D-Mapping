@@ -1,0 +1,13 @@
+MAIN ROS WORKSPACES
+
+CHAMP:
+/home/yash/champ
+
+FAST-LIO2:
+/home/yash/fastlio_ws
+
+ROS 2 LIO-SAM:
+/home/yash/liosam_ws
+
+SYSTEM OCTOMAP:
+/opt/ros/humble/bin/ros2

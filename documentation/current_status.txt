@@ -1,0 +1,37 @@
+PROJECT STATUS
+
+ROS 2:
+Humble
+
+Robot:
+CHAMP
+
+Simulator:
+Gazebo
+
+Localization / Mapping:
+FAST-LIO2
+
+3D Occupancy:
+OctoMap
+
+Visualization:
+RViz2
+
+Simulated LiDAR:
+3D Gazebo ray sensor
+
+Current LiDAR configuration:
+Horizontal samples: 512
+Vertical samples:   16
+Horizontal FOV:     360 deg
+Vertical FOV:       approximately 60 deg
+
+Main LiDAR topic:
+/lidar/points
+
+Main mapping output:
+/Laser_map
+
+Main trajectory:
+/path

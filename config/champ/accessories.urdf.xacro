@@ -1,0 +1,184 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+    <xacro:macro name="accessories" params="base_name base_length base_height  " >
+
+        <xacro:include filename="$(find champ_description)/urdf/hokuyo_utm30lx.urdf.xacro" />
+        <xacro:include filename="$(find champ_description)/urdf/asus_camera.urdf.xacro" />
+
+        <xacro:hokuyo_utm30lx 
+            name="hokuyo" 
+            parent="${base_name}" 
+            ros_topic="scan" 
+            update_rate="30" 
+            ray_count="1040" 
+            min_angle="130" 
+            max_angle="-130" >
+            <origin xyz="0.0 0.0 ${base_height / 2 + 0.04}" rpy="0 0 0"/>
+        </xacro:hokuyo_utm30lx>
+        
+        <xacro:asus_camera 
+            parent="${base_name}" 
+            name="camera">
+            <origin xyz="${base_length / 2} 0.0 -${base_height / 2 + 0.01}" rpy="0 0 0"/>
+        </xacro:asus_camera>
+        
+
+
+        <!-- ========================================================= -->
+        <!-- Simulated 3D LiDAR for FAST-LIO testing                   -->
+        <!-- Gazebo Classic + ROS 2                                    -->
+        <!-- Publishes sensor_msgs/msg/PointCloud2 on /lidar/points    -->
+        <!-- ========================================================= -->
+
+        <link name="lidar_3d_link">
+            <inertial>
+                <mass value="0.15"/>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <inertia
+                    ixx="0.0001"
+                    ixy="0.0"
+                    ixz="0.0"
+                    iyy="0.0001"
+                    iyz="0.0"
+                    izz="0.0001"/>
+            </inertial>
+
+            <visual>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <geometry>
+                    <cylinder radius="0.045" length="0.05"/>
+                </geometry>
+                <material name="lidar_black">
+                    <color rgba="0.05 0.05 0.05 1.0"/>
+                </material>
+            </visual>
+
+            <collision>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <geometry>
+                    <cylinder radius="0.045" length="0.05"/>
+                </geometry>
+            </collision>
+        </link>
+
+        <joint name="lidar_3d_joint" type="fixed">
+            <parent link="${base_name}"/>
+            <child link="lidar_3d_link"/>
+            <!-- Mounted above the body -->
+            <origin
+                xyz="0.0 0.0 ${base_height / 2 + 0.10}"
+                rpy="0 0 0"/>
+        </joint>
+
+        <gazebo reference="lidar_3d_link">
+
+            <sensor
+                name="champ_3d_lidar"
+                type="ray">
+
+                <always_on>true</always_on>
+                <visualize>false</visualize>
+
+                <!-- 10 Hz -->
+                <update_rate>5</update_rate>
+
+                <ray>
+                    <scan>
+
+                        <!-- Horizontal: 360 degrees -->
+                        <horizontal>
+                            <samples>512</samples>
+                            <resolution>1</resolution>
+                            <min_angle>-3.14159265</min_angle>
+                            <max_angle>3.14159265</max_angle>
+                        </horizontal>
+
+                        <!-- Vertical: 31 beams -->
+                        <vertical>
+                            <samples>16</samples>
+                            <resolution>1</resolution>
+                            <min_angle>-0.523599</min_angle>
+                            <max_angle>0.523599</max_angle>
+                        </vertical>
+
+                    </scan>
+
+                    <range>
+                        <min>0.10</min>
+                        <max>30.0</max>
+                        <resolution>0.01</resolution>
+                    </range>
+
+                    <noise>
+                        <type>gaussian</type>
+                        <mean>0.0</mean>
+                        <stddev>0.01</stddev>
+                    </noise>
+                </ray>
+
+                <plugin
+                    name="champ_3d_lidar_controller"
+                    filename="libgazebo_ros_ray_sensor.so">
+
+                    <ros>
+                        <remapping>~/out:=/lidar/points</remapping>
+                    </ros>
+
+                    <!-- IMPORTANT: publish 3D PointCloud2 -->
+                    <output_type>sensor_msgs/PointCloud2</output_type>
+
+                    <frame_name>lidar_3d_link</frame_name>
+
+                    <min_intensity>0.0</min_intensity>
+
+                </plugin>
+
+            </sensor>
+
+        </gazebo>
+
+        <link name="imu_link">
+            <inertial>
+                <mass value="0.001"/>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <inertia ixx="1e-09" ixy="0.0" ixz="0.0" iyy="1e-09" iyz="0.0" izz="1e-09"/>
+            </inertial>
+            
+        </link>
+        <joint name="imu_joint" type="fixed">
+            <parent link="${base_name}" />
+            <child link="imu_link" />
+        </joint>
+        
+        <gazebo reference="imu_link">
+                <sensor name="imu_controller" type="imu">
+                    <always_on>true</always_on>
+                    <update_rate>50</update_rate>
+                    <plugin name="gazebo_ros_imu_sensor" filename="libgazebo_ros_imu_sensor.so">
+                        <ros>
+                            <namespace>/imu</namespace>
+                            <argument>~/out:=data</argument>
+                        </ros>
+                        <!-- <updateRate>50.0</updateRate>
+                        <bodyName>imu_link</bodyName>
+                        <topicName>imu/data</topicName>
+                        <accelDrift>0.005 0.005 0.005</accelDrift>
+                        <accelGaussianNoise>0.005 0.005 0.005</accelGaussianNoise>
+                        <rateDrift>0.005 0.005 0.005 </rateDrift>
+                        <rateGaussianNoise>0.005 0.005 0.005 </rateGaussianNoise>
+                        <headingDrift>0.005</headingDrift>
+                        <headingGaussianNoise>0.005</headingGaussianNoise> -->
+                    </plugin>
+                </sensor>
+            </gazebo>
+        <!-- <xacro:include filename="$(find velodyne_description)/urdf/VLP-16.urdf.xacro"/>
+        <xacro:VLP-16 parent="${base_name}" name="velodyne" topic="velodyne_points" hz="10" samples="1024" gpu="false" lasers="16" max_range="100">
+            <origin xyz="0 0 ${base_height / 2}" rpy="0 0 0" />
+        </xacro:VLP-16>
+
+        <xacro:include filename="$(find champ_arm_description)/urdf/champ_arm.urdf.xacro" />
+        <xacro:champ_arm parent="${base_name}">
+            <origin xyz="0.07 0.0 ${base_height / 2}" rpy="0 0 0"/>
+        </xacro:champ_arm> -->
+    </xacro:macro>
+</robot>
