@@ -1,37 +1,33 @@
-# ROS 2 build artifacts
+# ROS 2 generated files
 build/
 install/
 log/
 logs/
 
-# ROS bags - usually too large for GitHub
-bags/
+# ROS bags
+*.bag
 *.db3
 *.mcap
 
-# Generated maps - keep metadata/scripts, not huge raw datasets
-maps/pcd/*
-maps/octomap/*
-maps/mesh/*
+# Generated / large mapping files
+*.pcd
+*.ply
+*.bin
+*.pcap
 
-# Keep directory structure
-!maps/pcd/.gitkeep
-!maps/octomap/.gitkeep
-!maps/mesh/.gitkeep
-
-# Temporary files
-*.tmp
-*.swp
-*.bak
-*~
-
-# Python
+# Python cache
 __pycache__/
 *.pyc
 
 # IDE/editor
 .vscode/
 .idea/
+
+# Temporary files
+*.swp
+*.tmp
+*.bak
+*~
 
 # OS
 .DS_Store
