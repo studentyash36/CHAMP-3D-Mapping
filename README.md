@@ -82,6 +82,7 @@ They are intentionally not committed to Git.
 ### Terminal 1 — CHAMP + Gazebo
 
 source /opt/ros/humble/setup.bash
+
 source ~/champ/install/setup.bash
 
 ros2 launch champ_config gazebo.launch.py
@@ -89,6 +90,7 @@ ros2 launch champ_config gazebo.launch.py
 ### Terminal 2 — FAST-LIO2
 
 source /opt/ros/humble/setup.bash
+
 source ~/fastlio_ws/src/install/setup.bash
 
 FASTLIO_INSTALL=~/fastlio_ws/src/install/fast_lio/share/fast_lio
@@ -120,6 +122,7 @@ ros2 run octomap_server octomap_server_node \
 ### Terminal 4 — RViz2
 
 source /opt/ros/humble/setup.bash
+
 
 rviz2 -d ~/Desktop/CHAMP_3D_MAPPING/config/rviz/fastlio_3d_mapping.rviz
 
