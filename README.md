@@ -82,15 +82,12 @@ They are intentionally not committed to Git.
 ### Terminal 1 — CHAMP + Gazebo
 
 source /opt/ros/humble/setup.bash
-
 source ~/champ/install/setup.bash
-
 ros2 launch champ_config gazebo.launch.py
 
 ### Terminal 2 — FAST-LIO2
 
 source /opt/ros/humble/setup.bash
-
 source ~/fastlio_ws/src/install/setup.bash
 
 FASTLIO_INSTALL=~/fastlio_ws/src/install/fast_lio/share/fast_lio
